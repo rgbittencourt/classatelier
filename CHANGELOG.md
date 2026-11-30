@@ -4,12 +4,18 @@ Este repositório tem o ClassAtelier. O ClassAcervo, que morava aqui na pasta `a
 
 | Aplicativo | Versão atual | Onde o número aparece |
 |---|---|---|
-| ClassAtelier | **1.37.0** | canto da paleta de blocos (ao lado do nome) e `window.CLASSATELIER_VERSION`, definido em `boot.js` |
+| ClassAtelier | **1.38.0** | canto da paleta de blocos (ao lado do nome) e `window.CLASSATELIER_VERSION`, definido em `boot.js` |
 | ClassAcervo | **1.5.0** | repositório próprio: [`rgbittencourt/classacervo`](https://github.com/rgbittencourt/classacervo) |
 
 Ao mudar a versão do ClassAtelier, altere os dois lugares e a data abaixo.
 
 ## ClassAtelier
+
+### 1.38.0 · 30/11/2026 · ClassNotlibro habilitado por aula
+
+- Nova opção **“Habilitar ClassNotlibro nesta aula”** nos dados da aula.
+- A escolha fica salva no projeto da aula e acompanha a exportação, sem alterar a versão convencional.
+- Pacotes de curso passam a gerar `classpuente.json`, permitindo que o ClassPuente reconheça automaticamente quais aulas devem receber a camada de anotações.
 
 ### 1.37.0 · 26/11/2026 · Montar o curso: ordem já publicada e numeração pela ordem do curso
 

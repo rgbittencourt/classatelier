@@ -69,14 +69,14 @@ function renewBlockIds(block) {
 }
 
 const STARTER = {
-  meta: { title: "Nova aula", author: "", role: "", institution: "", year: "2026", aiTool: "", aiUse: "", license: "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" },
+  meta: { title: "Nova aula", author: "", role: "", institution: "", year: "2026", aiTool: "", aiUse: "", integrations: { classnotlibro: { enabled: false } }, license: "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" },
   blocks: [
     Object.assign(window.newBlock("hero"), {}),
   ],
 };
 
 const emptyLesson = () => ({
-  meta: { title: "", author: "", role: "", institution: "", year: "", aiTool: "", aiUse: "", license: STARTER.meta.license },
+  meta: { title: "", author: "", role: "", institution: "", year: "", aiTool: "", aiUse: "", integrations: { classnotlibro: { enabled: false } }, license: STARTER.meta.license },
   blocks: [],
 });
 
@@ -1444,6 +1444,14 @@ function CourseDialog({ entries, onClose, onConfirm, onCheck, onMoodle, onRenumb
   const saveNumbers = () => { if (numbering && (numbersChange || (refsOn && refHits)) && onRenumbered) onRenumbered(list.map((e, i) => ({ ...e, lesson: outLessons[i] }))); };
   const confirmChanges = () => !changes.length || window.confirm("Estas aulas vão mudar de endereço no site:\n\n" + changes.map((c) => "• " + c.title + ": " + c.was + " → " + c.now).join("\n") + "\n\nLinks já colados no Moodle para esses endereços passam a abrir outra aula. Publicar assim mesmo?");
   const move = (i, d) => setList((L) => { const n = L.slice(); const j = i + d; if (j < 0 || j >= n.length) return L; [n[i], n[j]] = [n[j], n[i]]; return n; });
+  const setClassNotlibro = (i, enabled) => setList((L) => L.map((entry, index) => {
+    if (index !== i) return entry;
+    const lesson = JSON.parse(JSON.stringify(entry.lesson || {}));
+    lesson.meta = lesson.meta || {};
+    lesson.meta.integrations = lesson.meta.integrations || {};
+    lesson.meta.integrations.classnotlibro = { ...(lesson.meta.integrations.classnotlibro || {}), enabled };
+    return { ...entry, lesson };
+  }));
   const checkCourse = () => {
     if (!title.trim()) { alert("Dê um nome ao curso."); return; }
     onCheck(title.trim() + " (SCORM " + version + ")", async () => (await window.buildCourseSCORMBlob(outLessons, { title: title.trim(), version })).blob);
@@ -1472,6 +1480,10 @@ function CourseDialog({ entries, onClose, onConfirm, onCheck, onMoodle, onRenumb
                   {plan[i] && (plan[i].old || numbering) ? <span title={numbering && plan[i].old !== plan[i].n ? "Número salvo na aula hoje → número na ordem do curso" : "Número salvo na aula"} style={{ fontSize: 11, fontWeight: 700, whiteSpace: "nowrap", padding: "2px 7px", borderRadius: 999, background: numbering && plan[i].old !== plan[i].n ? "#fdf0e3" : "var(--tool-surface-2, #eee)", color: numbering && plan[i].old !== plan[i].n ? "#9a4a12" : "var(--tool-ink-3)" }}>{plan[i].unit} {numbering && plan[i].old !== plan[i].n ? (plan[i].old || "?") + " → " + plan[i].n : plan[i].old}</span> : null}
                   <button onClick={() => move(i, -1)} disabled={i === 0} title="Subir" style={{ ...ghostBtn, width: 28, height: 28, opacity: i === 0 ? 0.35 : 1 }}><window.TIcon name="up" size={14} /></button>
                   <button onClick={() => move(i, 1)} disabled={i === list.length - 1} title="Descer" style={{ ...ghostBtn, width: 28, height: 28, opacity: i === list.length - 1 ? 0.35 : 1 }}><window.TIcon name="down" size={14} /></button>
+                  <label title="Disponibilizar esta aula para integração com o ClassNotlibro pelo ClassPuente" style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11.5, color: "var(--tool-ink-2)", whiteSpace: "nowrap" }}>
+                    <input type="checkbox" checked={!!(e.lesson && e.lesson.meta && e.lesson.meta.integrations && e.lesson.meta.integrations.classnotlibro && e.lesson.meta.integrations.classnotlibro.enabled)} onChange={(event) => setClassNotlibro(i, event.target.checked)} />
+                    ClassNotlibro
+                  </label>
                 </div>
               ))}
             </div>
@@ -2350,6 +2362,17 @@ function BlockPicker({ onPick, onClose, only, title }) {
 function LessonMeta({ lesson, setLesson }) {
   const m = lesson.meta || {};
   const set = (k, v) => setLesson({ ...lesson, meta: { ...m, [k]: v } });
+  const classNotlibroEnabled = !!(m.integrations && m.integrations.classnotlibro && m.integrations.classnotlibro.enabled);
+  const setClassNotlibroEnabled = (enabled) => setLesson({
+    ...lesson,
+    meta: {
+      ...m,
+      integrations: {
+        ...(m.integrations || {}),
+        classnotlibro: { ...((m.integrations && m.integrations.classnotlibro) || {}), enabled },
+      },
+    },
+  });
   const F = (label, key, ph) => (
     <div style={{ marginBottom: 14 }}>
       <label style={{ display: "block", fontSize: 11.5, fontWeight: 600, color: "var(--tool-ink-2)", margin: "0 0 5px" }}>{label}</label>
@@ -2379,6 +2402,19 @@ function LessonMeta({ lesson, setLesson }) {
             <span style={{ fontSize: 13, fontWeight: 600 }}>Botão de conclusão no fim da aula</span>
           </button>
           <p style={{ fontSize: 11.5, color: "var(--tool-ink-3)", lineHeight: 1.5, margin: "8px 0 0" }}>Mostra o CTA <strong>“Marcar aula como concluída”</strong> ao final. Em pacotes SCORM, registra a conclusão na plataforma. Desligue se a conclusão for controlada de outro modo.</p>
+        </div>
+
+        <div style={{ marginTop: 20, marginBottom: 4, paddingTop: 16, borderTop: "1px solid var(--tool-line)" }}>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.09em", textTransform: "uppercase", color: "var(--tool-ink-3)", margin: "0 0 12px" }}>ClassNotlibro</p>
+          <button onClick={() => setClassNotlibroEnabled(!classNotlibroEnabled)}
+            aria-pressed={classNotlibroEnabled}
+            style={{ display: "flex", alignItems: "center", gap: 10, width: "100%", background: "none", border: 0, cursor: "pointer", color: "var(--tool-ink)", padding: 0, textAlign: "left" }}>
+            <span style={{ width: 38, height: 22, borderRadius: 999, background: classNotlibroEnabled ? "var(--tool-accent)" : "var(--tool-line-2)", position: "relative", flexShrink: 0, transition: "background 140ms" }}>
+              <span style={{ position: "absolute", top: 2, left: classNotlibroEnabled ? 18 : 2, width: 18, height: 18, borderRadius: "50%", background: "#fff", transition: "left 140ms", boxShadow: "0 1px 2px rgba(0,0,0,0.2)" }} />
+            </span>
+            <span style={{ fontSize: 13, fontWeight: 600 }}>Habilitar ClassNotlibro nesta aula</span>
+          </button>
+          <p style={{ fontSize: 11.5, color: "var(--tool-ink-3)", lineHeight: 1.5, margin: "8px 0 0" }}>A aula será exportada com a indicação necessária para o ClassPuente preparar sua versão anotável no Moodle. A aula comum continua sendo gerada normalmente.</p>
         </div>
 
         <p style={{ fontSize: 11.5, color: "var(--tool-ink-3)", lineHeight: 1.5, marginTop: 18 }}>Estes dados alimentam o rodapé de créditos (licença CC BY-NC-SA) da aula exportada.</p>
