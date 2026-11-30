@@ -1148,6 +1148,7 @@ function ClassAtelierApp() {
           onRemove={removeBlock} onDuplicate={duplicateBlock} onMove={moveBlock}
         />}
         <BottomBar printView={printView} onPrintView={() => setPrintView((v) => !v)}
+          onLessonData={() => { setPrintView(false); setSelected(null); setRightOpen(true); }}
           onLibrary={async () => { try { await flushCurrent(); } catch (e) {} setLibPre(false); setLibOpen(true); }}
           onOpenProject={openProjectClick} onDownloadProject={downloadProject} onVersions={() => setVersionsOpen(true)} />
       </div>
@@ -1757,7 +1758,7 @@ function Topbar({ onPresent, onSlides, onCourse, lesson, mode, setMode, onUndo, 
   );
 }
 // ── Barra inferior: arquivos e revisão (o que não precisa ficar na barra de cima) ──
-function BottomBar({ onLibrary, onOpenProject, onDownloadProject, onVersions, onPrintView, printView }) {
+function BottomBar({ onLibrary, onOpenProject, onDownloadProject, onVersions, onPrintView, onLessonData, printView }) {
   const b = { ...textBtn, height: 30, padding: "0 10px", fontSize: 12, gap: 6, border: "1px solid transparent", background: "transparent" };
   const sep = <span aria-hidden="true" style={{ width: 1, height: 18, background: "var(--tool-line)", margin: "0 4px", flexShrink: 0 }} />;
   return (
@@ -1770,6 +1771,7 @@ function BottomBar({ onLibrary, onOpenProject, onDownloadProject, onVersions, on
         {sep}
         <button data-act="versions" onClick={onVersions} title="Histórico de versões: volte a uma versão anterior da aula ou recupere um bloco apagado" style={b}><window.TIcon name="history" size={15} /><span className="bb-label">Histórico</span></button>
         <button data-act="print-view" onClick={onPrintView} aria-pressed={!!printView} title="Visualizar impressão: veja a aula em folhas A4, com as linhas onde cada página termina, e mude as quebras de página de lugar (não imprime nada)" style={printView ? { ...b, background: "var(--tool-ink)", color: "#fff", borderColor: "var(--tool-ink)" } : b}><window.TIcon name="printer" size={15} /><span className="bb-label">Visualizar impressão</span></button>
+        <button data-act="lesson-data" onClick={onLessonData} title="Dados da aula: título, autoria, conclusão e habilitação do ClassNotlibro" style={b}><window.TIcon name="sliders" size={15} /><span className="bb-label">Dados da aula</span></button>
       </div>
     </footer>
   );
