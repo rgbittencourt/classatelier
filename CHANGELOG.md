@@ -4,12 +4,17 @@ Este repositório tem o ClassAtelier. O ClassAcervo, que morava aqui na pasta `a
 
 | Aplicativo | Versão atual | Onde o número aparece |
 |---|---|---|
-| ClassAtelier | **1.38.1** | canto da paleta de blocos (ao lado do nome) e `window.CLASSATELIER_VERSION`, definido em `boot.js` |
+| ClassAtelier | **1.38.2** | canto da paleta de blocos (ao lado do nome) e `window.CLASSATELIER_VERSION`, definido em `boot.js` |
 | ClassAcervo | **1.5.0** | repositório próprio: [`rgbittencourt/classacervo`](https://github.com/rgbittencourt/classacervo) |
 
 Ao mudar a versão do ClassAtelier, altere os dois lugares e a data abaixo.
 
 ## ClassAtelier
+
+### 1.38.2 · 02/12/2026 · rodapé integrado ao Ecossistema Class
+
+- Mantidas integralmente as dimensões, a tipografia, as cores, os logos e os divisores da barra inferior do ClassAtelier.
+- O último bloco passa a identificar a integração do ClassAtelier ao Ecossistema Digital de Aprendizagem Class e inclui o link oficial do repositório no GitHub.
 
 ### 1.38.1 · 30/11/2026 · acesso permanente aos Dados da aula
 
