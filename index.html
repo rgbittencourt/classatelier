@@ -67,6 +67,17 @@
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
     }
+    body.classclavis-pending > :not(#classclavis-access-gate) { visibility: hidden !important; }
+    .classclavis-access-gate { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; overflow-y: auto; padding: 24px; box-sizing: border-box; background: #edeef1; color: #14213d; }
+    .classclavis-access-card { width: min(680px, 100%); padding: clamp(28px, 6vw, 58px); box-sizing: border-box; border: 1px solid #ded8cc; border-radius: 24px; background: #fffdf9; box-shadow: 0 22px 70px rgba(20,33,61,.12); text-align: center; }
+    .classclavis-access-card img { width: 64px; height: 64px; }
+    .classclavis-access-card .classclavis-eyebrow { margin: 18px 0 0; color: #d85c3c; font: 700 11px/1.2 system-ui,sans-serif; letter-spacing: .13em; }
+    .classclavis-access-card h1 { margin: 16px 0 14px; font: 700 clamp(30px,5vw,48px)/1.05 Georgia,serif; }
+    .classclavis-access-card p { color: #59616d; font: 16px/1.65 system-ui,sans-serif; }
+    .classclavis-access-card a { display: inline-block; margin-top: 12px; padding: 13px 20px; border-radius: 10px; background: #d85c3c; color: white; text-decoration: none; font: 700 14px system-ui,sans-serif; }
+    .classclavis-access-card small { display: block; margin-top: 22px; color: #717985; font: 13px/1.5 system-ui,sans-serif; }
+    .classclavis-denial-only { display: none !important; }
+    body.classclavis-denied .classclavis-denial-only { display: inline-block !important; }
     :root { --credits-h: 38px; }
     /* Visualizar impressão (print-view.jsx): a aula corrida em folha A4, com linhas pontilhadas nas quebras de página */
     html[data-pdf][data-pv], html[data-pdf][data-pv] body { background: var(--tool-bg); }
@@ -206,7 +217,18 @@
     button { font-family: inherit; }
   </style>
 </head>
-<body>
+<body class="classclavis-pending">
+  <section class="classclavis-access-gate" id="classclavis-access-gate" aria-labelledby="classclavis-access-title">
+    <div class="classclavis-access-card">
+      <img src="assets/brand/classatelier-mark.svg" alt="" />
+      <p class="classclavis-eyebrow">ACESSO PROTEGIDO PELO CLASSCLAVIS</p>
+      <h1 id="classclavis-access-title">Validando seu acesso…</h1>
+      <p id="classclavis-access-message">Aguarde enquanto o ClassClavis confirma sua identidade e sua licença.</p>
+      <a class="classclavis-denial-only" href="https://rgbittencourt.github.io/classatrium/">Ir para o ClassAtrium →</a>
+      <small class="classclavis-denial-only">Conhecer o endereço do ClassAtelier não concede acesso. O ClassAtrium libera somente as ferramentas incluídas na licença do professor.</small>
+    </div>
+  </section>
+  <script type="module" src="classclavis-gate.mjs?v=20261204-v1.39.0"></script>
   <div id="root"></div>
   <footer class="ca-credits" aria-label="Créditos">
     <img src="assets/brand/ifsc-institutional-mark.png" alt="Logotipo do IFSC" height="26" width="22" />
@@ -230,10 +252,10 @@
   <!-- Tema + componentes do kit + módulos do builder são injetados aqui,
        em ordem, por boot.js — a partir do tema ativo (themes.js). -->
   <script>window.AULA_BASE = "";</script>
-  <script src="pasta.js?v=20261202-v1.38.2"></script>
-  <script src="icones.js?v=20261202-v1.38.2" defer></script>
-  <script src="themes.js?v=20261202-v1.38.2"></script>
-  <script src="boot.js?v=20261202-v1.38.2"></script>
+  <script src="pasta.js?v=20261204-v1.39.0"></script>
+  <script src="icones.js?v=20261204-v1.39.0" defer></script>
+  <script src="themes.js?v=20261204-v1.39.0"></script>
+  <script src="boot.js?v=20261204-v1.39.0"></script>
   <script>(function(){var e=document.getElementById("ca-ver");if(e)e.textContent="v"+(window.CLASSATELIER_VERSION||"");})();</script>
 </body>
 </html>

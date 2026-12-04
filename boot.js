@@ -13,8 +13,8 @@
 (function () {
   var BASE = window.AULA_BASE || "";
   // Versão do ClassAtelier (Versionamento Semântico; histórico em CHANGELOG.md).
-  window.CLASSATELIER_VERSION = "1.38.2";
-  var BUILD_REV = "20261202-v1.38.2";
+  window.CLASSATELIER_VERSION = "1.39.0";
+  var BUILD_REV = "20261204-v1.39.0";
   var theme = window.resolveAulaTheme();
   window.AULA_ACTIVE_THEME = theme;
 

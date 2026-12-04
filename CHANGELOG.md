@@ -4,12 +4,20 @@ Este repositório tem o ClassAtelier. O ClassAcervo, que morava aqui na pasta `a
 
 | Aplicativo | Versão atual | Onde o número aparece |
 |---|---|---|
-| ClassAtelier | **1.38.2** | canto da paleta de blocos (ao lado do nome) e `window.CLASSATELIER_VERSION`, definido em `boot.js` |
+| ClassAtelier | **1.39.0** | canto da paleta de blocos (ao lado do nome) e `window.CLASSATELIER_VERSION`, definido em `boot.js` |
 | ClassAcervo | **1.5.0** | repositório próprio: [`rgbittencourt/classacervo`](https://github.com/rgbittencourt/classacervo) |
 
 Ao mudar a versão do ClassAtelier, altere os dois lugares e a data abaixo.
 
 ## ClassAtelier
+
+### 1.39.0 · 04/12/2026 · acesso licenciado pelo ClassClavis
+
+- A abertura do editor passa a mostrar **“Validando seu acesso…”** enquanto o ClassClavis confirma a identidade e a licença recebidas pelo ClassAtrium.
+- O editor abre normalmente após a confirmação. Quando a licença não existe, foi encerrada ou o endereço foi aberto diretamente, aparece uma portaria explicando que o acesso deve começar no ClassAtrium.
+- Conhecer ou copiar o endereço do ClassAtelier não concede acesso ao editor.
+- A concessão de transição, válida por cinco minutos, é apagada do endereço imediatamente e trocada por uma sessão própria do aplicativo. Para usuários licenciados, essa sessão fica somente na aba e dura no máximo oito horas; a licença continua sendo revalidada. Para o único proprietário global, a sessão é permanente e fica preservada neste navegador.
+- As chamadas do ClassAtelier às operações protegidas do ClassAuthor passam a transportar a sessão confirmada pelo ClassClavis, preparando a retirada da compatibilidade temporária anterior.
 
 ### 1.38.2 · 02/12/2026 · rodapé integrado ao Ecossistema Class
 

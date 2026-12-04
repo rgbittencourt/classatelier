@@ -1,0 +1,59 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { establishClassClavisSession, importClassClavisLaunch, installClassClavisFetch } from "../classclavis-session.mjs";
+
+function memoryStorage() {
+  const values = new Map();
+  return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key) };
+}
+
+test("remove a concessao curta da URL assim que ela e importada", () => {
+  let cleanUrl = "";
+  const launch = importClassClavisLaunch(
+    { hash: "#clavis=http%3A%2F%2Flocalhost%3A4174%2Fapi%2Fv1&grant=curta", pathname: "/classatelier/", search: "?tema=aula" },
+    { replaceState: (_state, _title, url) => { cleanUrl = url; } }
+  );
+  assert.deepEqual(launch, { apiBase: "http://localhost:4174/api/v1", grant: "curta" });
+  assert.equal(cleanUrl, "/classatelier/?tema=aula");
+});
+
+test("sessao permanente do proprietario fica no armazenamento permanente", async () => {
+  const localStorage = memoryStorage();
+  const sessionStorage = memoryStorage();
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(url);
+    if (url.endsWith("/application-sessions")) return new Response(JSON.stringify({ app: "classatelier", capabilities: ["app.launch"], sessionToken: "sessao", expiresAt: "9999-12-31T23:59:59.999Z", permanent: true }), { status: 201 });
+    return new Response(JSON.stringify({ valid: true, app: "classatelier", capabilities: ["app.launch"] }), { status: 200 });
+  };
+  const session = await establishClassClavisSession({
+    location: { hash: "#clavis=http%3A%2F%2Flocalhost%3A4174%2Fapi%2Fv1&grant=curta", pathname: "/", search: "" },
+    history: { replaceState() {} }, localStorage, sessionStorage, fetchImpl
+  });
+  assert.equal(session.permanent, true);
+  assert.match(localStorage.getItem("classatelier.classclavisSession"), /sessao/);
+  assert.equal(sessionStorage.getItem("classatelier.classclavisSession"), null);
+  assert.deepEqual(calls, ["http://localhost:4174/api/v1/application-sessions", "http://localhost:4174/api/v1/application-sessions/verify"]);
+});
+
+test("sessao comum fica somente na aba", async () => {
+  const localStorage = memoryStorage();
+  const sessionStorage = memoryStorage();
+  const fetchImpl = async (url) => url.endsWith("/application-sessions")
+    ? new Response(JSON.stringify({ app: "classatelier", capabilities: ["app.launch"], sessionToken: "temporaria", expiresAt: "2099-01-01T00:00:00Z", permanent: false }), { status: 201 })
+    : new Response(JSON.stringify({ valid: true, app: "classatelier", capabilities: ["app.launch"] }), { status: 200 });
+  await establishClassClavisSession({ location: { hash: "#clavis=http%3A%2F%2Flocalhost%3A4174%2Fapi%2Fv1&grant=curta", pathname: "/", search: "" }, history: { replaceState() {} }, localStorage, sessionStorage, fetchImpl });
+  assert.equal(localStorage.getItem("classatelier.classclavisSession"), null);
+  assert.match(sessionStorage.getItem("classatelier.classclavisSession"), /temporaria/);
+});
+
+test("requisicoes ao backend do ClassAuthor levam a sessao do Atelier", async () => {
+  let observed;
+  const target = {
+    location: { href: "https://rgbittencourt.github.io/classatelier/" },
+    fetch: async (input, init) => { observed = { input, init }; return new Response("{}"); }
+  };
+  installClassClavisFetch({ sessionToken: "sessao-atelier" }, target);
+  await target.fetch("https://classauthor.vercel.app/api/generate", { method: "POST", headers: { "Content-Type": "application/json" } });
+  assert.equal(new Headers(observed.init.headers).get("x-classclavis-session"), "sessao-atelier");
+});
