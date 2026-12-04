@@ -4,12 +4,18 @@ Este repositório tem o ClassAtelier. O ClassAcervo, que morava aqui na pasta `a
 
 | Aplicativo | Versão atual | Onde o número aparece |
 |---|---|---|
-| ClassAtelier | **1.39.1** | canto da paleta de blocos (ao lado do nome) e `window.CLASSATELIER_VERSION`, definido em `boot.js` |
+| ClassAtelier | **1.40.0** | canto da paleta de blocos (ao lado do nome) e `window.CLASSATELIER_VERSION`, definido em `boot.js` |
 | ClassAcervo | **1.5.0** | repositório próprio: [`rgbittencourt/classacervo`](https://github.com/rgbittencourt/classacervo) |
 
 Ao mudar a versão do ClassAtelier, altere os dois lugares e a data abaixo.
 
 ## ClassAtelier
+
+### 1.40.0 · 04/12/2026 · atalho licenciado para o ClassAcervo
+
+- Os três atalhos do editor para o ClassAcervo agora pedem ao ClassClavis uma autorização específica para o destino.
+- Com licença ativa, aparece “Validando seu acesso…” e o ClassAcervo abre diretamente, sem voltar ao ClassAtrium.
+- Sem licença do ClassAcervo, a nova aba é fechada e o editor explica qual autorização está faltando.
 
 ### 1.39.1 · 04/12/2026 · marca visível durante a validação
 

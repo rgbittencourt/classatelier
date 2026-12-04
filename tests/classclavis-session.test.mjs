@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { establishClassClavisSession, importClassClavisLaunch, installClassClavisFetch } from "../classclavis-session.mjs";
+import { establishClassClavisSession, importClassClavisLaunch, installClassClavisFetch, requestLicensedApplicationLaunch } from "../classclavis-session.mjs";
 
 function memoryStorage() {
   const values = new Map();
@@ -64,4 +64,16 @@ test("requisicoes ao backend do ClassAuthor levam a sessao do Atelier", async ()
   installClassClavisFetch({ sessionToken: "sessao-atelier" }, target);
   await target.fetch("https://classauthor.vercel.app/api/generate", { method: "POST", headers: { "Content-Type": "application/json" } });
   assert.equal(new Headers(observed.init.headers).get("x-classclavis-session"), "sessao-atelier");
+});
+
+test("atalho pede ao ClassClavis uma concessao para o aplicativo de destino", async () => {
+  let request;
+  const url = await requestLicensedApplicationLaunch({ apiBase: "https://clavis.example/api/v1", sessionToken: "sessao-atelier" }, "classacervo", async (input, init) => {
+    request = { input, init };
+    return new Response(JSON.stringify({ allowed: true, launchUrl: "https://rgbittencourt.github.io/classacervo/", grantToken: "curta" }));
+  });
+  assert.equal(request.input, "https://clavis.example/api/v1/application-launches");
+  assert.equal(request.init.headers.Authorization, "Bearer sessao-atelier");
+  assert.match(url, /^https:\/\/rgbittencourt\.github\.io\/classacervo\/#clavis=/);
+  assert.match(url, /grant=curta/);
 });
