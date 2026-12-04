@@ -1,11 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { establishClassClavisSession, importClassClavisLaunch, installClassClavisFetch } from "../classclavis-session.mjs";
 
 function memoryStorage() {
   const values = new Map();
   return { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: (key) => values.delete(key) };
 }
+
+test("a marca mostrada durante a validacao existe no caminho publicado", () => {
+  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const source = html.match(/classclavis-access-card[\s\S]*?<img src="([^"]+)"/)?.[1];
+  assert.equal(source, "assets/classatelier-mark.svg");
+  assert.equal(existsSync(new URL(`../${source}`, import.meta.url)), true);
+});
 
 test("remove a concessao curta da URL assim que ela e importada", () => {
   let cleanUrl = "";
